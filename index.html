@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intercept — Brand Discovery Questionnaire</title>
+<style>
+  :root{
+    --paper:#FFFFFF;
+    --paper-2:#F5F5F5;
+    --card:#FAFAFA;
+    --ink:#111111;
+    --ink-2:#333333;
+    --muted:#777777;
+    --faint:#aaaaaa;
+    --line:rgba(0,0,0,0.14);
+    --line-2:rgba(0,0,0,0.07);
+    --accent:#111111;
+    --accent-soft:#f0f0f0;
+    --signal:#111111;
+    --radius:6px;
+    --maxw:780px;
+    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    padding-bottom:120px;
+  }
+  ::selection{background:var(--ink);color:#fff}
+
+  /* progress bar */
+  .progress-wrap{position:fixed;top:0;left:0;right:0;height:4px;background:transparent;z-index:60}
+  .progress-bar{height:100%;width:0%;background:var(--ink);transition:width .35s ease}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+
+  /* ---------- header ---------- */
+  header.hero{padding:78px 0 34px}
+  .kicker{
+    font-family:var(--sans);font-size:12px;letter-spacing:.18em;font-weight:500;
+    text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;margin-bottom:26px;
+  }
+  .crosshair{width:16px;height:16px;flex:none}
+  h1.title{
+    font-family:var(--sans);font-weight:700;font-size:clamp(32px,5vw,48px);
+    line-height:1.06;letter-spacing:-0.02em;margin:0 0 22px;
+  }
+  h1.title em{font-style:normal;color:var(--muted)}
+  .lede{font-size:19px;line-height:1.55;color:var(--ink-2);max-width:62ch;margin:0 0 30px}
+  .lede strong{color:var(--ink);font-weight:600}
+
+  .meta{
+    display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;background:var(--card);margin-bottom:26px;
+  }
+  .meta .cell{flex:1 1 33%;min-width:150px;padding:16px 18px;border-right:1px solid var(--line-2)}
+  .meta .cell:last-child{border-right:0}
+  .meta .lbl{font-family:var(--sans);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
+  .meta input{
+    border:0;background:transparent;font-family:inherit;font-size:15px;color:var(--ink);
+    width:100%;padding:0;font-weight:500;
+  }
+  .meta input:focus{outline:none}
+  .meta input::placeholder{color:var(--faint);font-weight:400}
+
+  .howto{
+    background:var(--paper-2);border:1px solid var(--line-2);border-radius:var(--radius);
+    padding:18px 20px;font-size:14.5px;color:var(--ink-2);line-height:1.6;
+  }
+  .howto b{color:var(--ink)}
+
+  /* ---------- sections ---------- */
+  section.sec{padding:52px 0 8px;border-top:1px solid var(--line);margin-top:44px}
+  section.sec:first-of-type{border-top:0;margin-top:10px}
+  .sec-head{display:flex;gap:18px;align-items:baseline;margin-bottom:8px}
+  .sec-num{font-family:var(--sans);font-size:13px;color:var(--muted);font-weight:500;padding-top:6px}
+  h2.sec-title{font-family:var(--sans);font-weight:700;font-size:26px;letter-spacing:-0.01em;margin:0;line-height:1.15}
+  .sec-intro{color:var(--muted);font-size:15px;margin:10px 0 30px;max-width:64ch}
+
+  /* question block */
+  .q{margin-bottom:30px}
+  .q > label,.q .q-label{display:block;font-size:16.5px;font-weight:600;color:var(--ink);margin-bottom:4px;line-height:1.45}
+  .q .hint{font-size:13.5px;color:var(--muted);margin:0 0 12px;line-height:1.5}
+  .q .num{font-family:var(--sans);color:var(--faint);font-size:13px;margin-right:8px;font-weight:400}
+
+  textarea{
+    width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;
+    font-family:inherit;font-size:15.5px;color:var(--ink);padding:13px 15px;line-height:1.55;
+    resize:vertical;min-height:74px;transition:border-color .18s, box-shadow .18s;
+  }
+  textarea.sm{min-height:52px}
+  textarea.lg{min-height:120px}
+  textarea:focus{outline:none;border-color:var(--ink);box-shadow:none}
+  textarea::placeholder{color:var(--faint)}
+  input[type=text].line{
+    width:100%;border:0;border-bottom:1.5px solid var(--line);background:transparent;
+    font-family:inherit;font-size:15.5px;color:var(--ink);padding:8px 2px;transition:border-color .18s;
+  }
+  input[type=text].line:focus{outline:none;border-color:var(--ink)}
+
+  /* spectrum sliders */
+  .spectrum{margin-bottom:20px}
+  .spectrum .ends{display:flex;justify-content:space-between;font-size:13.5px;color:var(--ink-2);margin-bottom:9px;font-weight:500}
+  .spectrum .ends .r{color:var(--muted)}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:2px;background:var(--line);border-radius:2px;outline:none;margin:6px 0;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;
+    background:#fff;border:2px solid var(--ink);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.12);transition:transform .12s;
+  }
+  input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12)}
+  input[type=range]::-moz-range-thumb{
+    width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--ink);cursor:pointer;
+  }
+  input[type=range].untouched::-webkit-slider-thumb{border-color:var(--faint);background:var(--paper-2)}
+  input[type=range].untouched::-moz-range-thumb{border-color:var(--faint);background:var(--paper-2)}
+
+  /* word chips (associations) */
+  .wordgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:600px){.wordgrid{grid-template-columns:1fr}}
+  .wordbox{border:1px solid var(--line);border-radius:6px;padding:14px 15px;background:var(--card)}
+  .wordbox .wb-h{font-size:13.5px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .dot.on{background:var(--ink)}
+  .dot.off{background:#fff;border:1.5px solid var(--ink)}
+  .wordbox textarea{border:0;border-top:1px dashed var(--line);border-radius:0;padding:10px 0 0;min-height:44px;background:transparent}
+  .wordbox textarea:focus{box-shadow:none}
+
+  /* checkbox chips */
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:4px}
+  .chip{position:relative}
+  .chip input{position:absolute;opacity:0;pointer-events:none}
+  .chip label{
+    display:inline-block;border:1px solid var(--line);border-radius:999px;padding:8px 15px;
+    font-size:14px;color:var(--ink-2);cursor:pointer;background:#fff;transition:all .15s;user-select:none;
+  }
+  .chip label:hover{border-color:var(--ink)}
+  .chip input:checked + label{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:500}
+
+  /* reference cards */
+  .ref{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:18px 18px 6px;margin-bottom:16px}
+  .ref-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+  .ref-h .name{font-weight:600;font-size:16px}
+  .ref-h .url{font-family:var(--sans);font-size:12.5px;color:var(--muted)}
+  .ref-h .note{font-size:13px;color:var(--muted)}
+  .ref textarea{border:0;border-top:1px dashed var(--line);border-radius:0;padding:11px 0 0;min-height:52px}
+  .ref textarea:focus{box-shadow:none}
+
+  /* callout */
+  .callout{border-left:2px solid var(--ink);padding:2px 0 2px 16px;margin:0 0 24px;color:var(--ink-2);font-size:15px}
+  .callout .k{font-family:var(--sans);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:600;display:block;margin-bottom:4px}
+
+  /* footer / actions */
+  footer{margin-top:64px;padding-top:30px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+  .studio{font-family:var(--sans);font-size:17px;color:var(--ink);font-weight:600}
+  .studio .ed{color:var(--faint);font-style:normal;font-family:var(--sans);font-size:13px;font-weight:400}
+
+  .actionbar{
+    position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);z-index:50;
+  }
+  .actionbar .inner{max-width:var(--maxw);margin:0 auto;padding:12px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .actionbar .status{font-size:13.5px;color:var(--muted);margin-right:auto}
+  .actionbar .status b{color:var(--ink)}
+  .btn{
+    font-family:inherit;font-size:14px;font-weight:500;border-radius:999px;padding:10px 20px;cursor:pointer;
+    border:1px solid var(--line);background:#fff;color:var(--ink);transition:all .15s;
+  }
+  .btn:hover{border-color:var(--ink)}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.primary:hover{background:#333;color:#fff}
+
+  @media print{
+    .actionbar,.progress-wrap{display:none}
+    body{background:#fff;padding-bottom:0}
+    textarea,input{border-color:#ccc !important}
+    section.sec{page-break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">
+      <svg class="crosshair" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5"/><path d="M8 0v3M8 13v3M0 8h3M13 8h3"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg>
+      Holographik × Intercept · Brand Discovery
+    </div>
+    <h1 class="title">Before we design a single pixel,<br>we want to understand how you want to be <em>felt</em>.</h1>
+    <p class="lede">This isn't a form — it's the foundation of your new identity. Your answers become the brief that shapes every decision we make: the logo, the type, the color, the way Intercept carries itself in a room. <strong>There are no wrong answers, and gut reactions are often the most useful ones.</strong> Write like you'd talk to us on a call.</p>
+
+    <div class="meta">
+      <div class="cell"><div class="lbl">Company</div><input type="text" value="Intercept" data-q="Company"></div>
+      <div class="cell"><div class="lbl">Completed by</div><input type="text" placeholder="Your name & role" data-q="Completed by"></div>
+      <div class="cell"><div class="lbl">Date</div><input type="text" placeholder="—" data-q="Date"></div>
+    </div>
+
+    <div class="howto">
+      <b>How to use this:</b> Take ~20–30 minutes. Answer what sparks something; skip what doesn't apply — a blank is also an answer. When you're done, hit <b>“Submit answers”</b> at the bottom — they come straight to us. Everything autosaves in your browser as you go, and you can download a copy for yourself.
+    </div>
+  </header>
+
+  <!-- 01 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">01</div><h2 class="sec-title">The heart of it</h2></div>
+    <p class="sec-intro">Start here. If we get this part right, everything downstream gets easier.</p>
+
+    <div class="q">
+      <label><span class="num">1.1</span>In one honest sentence — what does Intercept do, and who is worse off without it?</label>
+      <p class="hint">No marketing polish. How you'd explain it to a smart friend who isn't in your world.</p>
+      <textarea data-q="What Intercept does / who is worse off without it"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">1.2</span>Why does Intercept exist beyond making money? What's the deeper reason you're building this?</label>
+      <textarea data-q="Deeper mission / why Intercept exists"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">1.3</span>Fast-forward three years and the rebrand worked. What has changed for Intercept? What does “it worked” look like?</label>
+      <p class="hint">Bigger deals? Taken more seriously by enterprise? Easier hiring? Investor confidence? Be concrete.</p>
+      <textarea data-q="3-year success / what 'it worked' looks like"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">1.4</span>What's the single most important thing this rebrand must achieve? If we only nail one thing —</label>
+      <textarea class="sm" data-q="Single most important thing the rebrand must achieve"></textarea>
+    </div>
+
+    <div class="callout">
+      <span class="k">Why we ask</span>
+      A brand isn't decoration — it's a decision-making tool. Everything below helps us make hundreds of small choices consistently, so Intercept feels like one confident voice everywhere it shows up.
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">02</div><h2 class="sec-title">Who we're really talking to</h2></div>
+    <p class="sec-intro">Great identities are designed for a specific person, not “everyone.” Help us picture them.</p>
+
+    <div class="q">
+      <label><span class="num">2.1</span>Picture the one person you most need to win over. Who are they — role, seniority, the world they operate in?</label>
+      <p class="hint">e.g. a comms director at a listed company, an analyst at a fund, a founder tracking competitors.</p>
+      <textarea data-q="Primary audience persona"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">2.2</span>What are they worried about or frustrated by the moment before they find Intercept? What job are they “hiring” you to do?</label>
+      <textarea data-q="Audience pain / job to be done"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">2.3</span>After they encounter the Intercept brand, what should they <em>think</em>, <em>feel</em>, and <em>do</em>?</label>
+      <textarea class="sm" data-q="Think / feel / do after encountering the brand"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">2.4</span>Where do they usually meet you first? (so we know where the brand has to work hardest)</label>
+      <div class="chips" data-group="First touchpoints">
+        <span class="chip"><input type="checkbox" id="t1"><label for="t1">LinkedIn</label></span>
+        <span class="chip"><input type="checkbox" id="t2"><label for="t2">A live demo</label></span>
+        <span class="chip"><input type="checkbox" id="t3"><label for="t3">Sales / pitch deck</label></span>
+        <span class="chip"><input type="checkbox" id="t4"><label for="t4">Cold email</label></span>
+        <span class="chip"><input type="checkbox" id="t5"><label for="t5">Referral / word of mouth</label></span>
+        <span class="chip"><input type="checkbox" id="t6"><label for="t6">The website</label></span>
+        <span class="chip"><input type="checkbox" id="t7"><label for="t7">The product itself</label></span>
+        <span class="chip"><input type="checkbox" id="t8"><label for="t8">Events / conferences</label></span>
+      </div>
+    </div>
+
+    <div class="q">
+      <label><span class="num">2.5</span>Beyond customers, whose perception matters? (investors, top talent you want to hire, press, partners)</label>
+      <textarea class="sm" data-q="Secondary audiences (investors, talent, press)"></textarea>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">03</div><h2 class="sec-title">The landscape & the edge</h2></div>
+    <p class="sec-intro">We design against a category, not in a vacuum. To stand out, we first need to know what “fitting in” looks like.</p>
+
+    <div class="q">
+      <label><span class="num">3.1</span>Who do you consider your real competitors — and who do prospects compare you to (even if it's unfair)?</label>
+      <p class="hint">Names welcome. The obvious ones and the surprising ones.</p>
+      <textarea data-q="Competitors / who prospects compare you to"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">3.2</span>What do they all look and sound the same doing? What are the category clichés you'd love to escape?</label>
+      <p class="hint">The tired blue gradients, the “AI-powered” everything, the dashboard-on-a-laptop hero shot…</p>
+      <textarea data-q="Category clichés to escape"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">3.3</span>What can Intercept honestly claim that no competitor can? Where are you genuinely different — or better?</label>
+      <textarea data-q="What only Intercept can claim / true differentiation"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">3.4</span>If Intercept vanished tomorrow, what would customers miss the most — and struggle to replace?</label>
+      <textarea class="sm" data-q="What customers would miss most if Intercept vanished"></textarea>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">04</div><h2 class="sec-title">Personality — if Intercept were a person</h2></div>
+    <p class="sec-intro">Brands, like people, have a temperament. Pin yours down and the visuals almost design themselves.</p>
+
+    <div class="q">
+      <label><span class="num">4.1</span>Intercept walks into a room of decision-makers. How does it carry itself? How does it speak?</label>
+      <p class="hint">Is it the quiet expert everyone leans in for, the sharp challenger, the trusted advisor, the insider with the real intel?</p>
+      <textarea data-q="Intercept as a person in a room"></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-label"><span class="num">4.2</span>Three to five words you <em>want</em> people to associate with Intercept — and a few you want to avoid.</div>
+      <div class="wordgrid" style="margin-top:12px">
+        <div class="wordbox">
+          <div class="wb-h"><span class="dot on"></span>Own these words</div>
+          <textarea class="sm" placeholder="e.g. sharp, trusted, global, quietly powerful…" data-q="Words to own"></textarea>
+        </div>
+        <div class="wordbox">
+          <div class="wb-h"><span class="dot off"></span>Avoid these words</div>
+          <textarea class="sm" placeholder="e.g. corporate, cold, gimmicky, cheap…" data-q="Words to avoid"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="q">
+      <div class="q-label"><span class="num">4.3</span>Where should Intercept sit? Drag each slider to the spot that feels right.</div>
+      <p class="hint">Instinct over analysis. If it should sit dead-center, leave it in the middle.</p>
+      <div style="margin-top:18px">
+        <div class="spectrum"><div class="ends"><span>Warm & human</span><span class="r">Cool & precise</span></div><input type="range" min="0" max="100" value="50" class="untouched" data-q="Spectrum: Warm/human ↔ Cool/precise"></div>
+        <div class="spectrum"><div class="ends"><span>Understated</span><span class="r">Bold & expressive</span></div><input type="range" min="0" max="100" value="50" class="untouched" data-q="Spectrum: Understated ↔ Bold/expressive"></div>
+        <div class="spectrum"><div class="ends"><span>Classic & timeless</span><span class="r">Cutting-edge</span></div><input type="range" min="0" max="100" value="50" class="untouched" data-q="Spectrum: Classic/timeless ↔ Cutting-edge"></div>
+        <div class="spectrum"><div class="ends"><span>Approachable</span><span class="r">Authoritative</span></div><input type="range" min="0" max="100" value="50" class="untouched" data-q="Spectrum: Approachable ↔ Authoritative"></div>
+        <div class="spectrum"><div class="ends"><span>Editorial & crafted</span><span class="r">Systematic & technical</span></div><input type="range" min="0" max="100" value="50" class="untouched" data-q="Spectrum: Editorial/crafted ↔ Systematic/technical"></div>
+        <div class="spectrum"><div class="ends"><span>Minimal & restrained</span><span class="r">Rich & detailed</span></div><input type="range" min="0" max="100" value="50" class="untouched" data-q="Spectrum: Minimal/restrained ↔ Rich/detailed"></div>
+        <div class="spectrum"><div class="ends"><span>Globally neutral</span><span class="r">Distinctly European</span></div><input type="range" min="0" max="100" value="50" class="untouched" data-q="Spectrum: Globally neutral ↔ Distinctly European"></div>
+      </div>
+    </div>
+
+    <div class="q">
+      <label><span class="num">4.4</span>Is there a metaphor for what Intercept does? A lens, a radar, a translator, a war room, a signal cutting through noise…</label>
+      <p class="hint">Metaphors are gold for us — they often become the whole visual concept.</p>
+      <textarea class="sm" data-q="Metaphor for what Intercept does"></textarea>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">05</div><h2 class="sec-title">The references you shared</h2></div>
+    <p class="sec-intro">You already pointed us at four brands. That instinct is valuable — but <em>why</em> you're drawn to each matters more than the choice itself. Be specific: is it the color? The confidence? The typography? The restraint? The idea behind it?</p>
+
+    <div class="ref">
+      <div class="ref-h"><span class="name">Vercel</span><span class="url">vercel.com</span><span class="note">clean, high-contrast, geometric precision</span></div>
+      <textarea class="sm" placeholder="What specifically pulls you here? What would you want to borrow — and what would you leave behind?" data-q="Reference — Vercel: what draws you"></textarea>
+    </div>
+    <div class="ref">
+      <div class="ref-h"><span class="name">Mistral</span><span class="url">mistral.ai</span><span class="note">warm, characterful, bold color, European</span></div>
+      <textarea class="sm" placeholder="What specifically pulls you here?" data-q="Reference — Mistral: what draws you"></textarea>
+    </div>
+    <div class="ref">
+      <div class="ref-h"><span class="name">Aperture Capital</span><span class="url">behance · brand identity</span><span class="note">editorial, restrained, conceptual mark</span></div>
+      <textarea class="sm" placeholder="What specifically pulls you here?" data-q="Reference — Aperture Capital: what draws you"></textarea>
+    </div>
+    <div class="ref">
+      <div class="ref-h"><span class="name">CCCRAFTS</span><span class="url">behance · brand identity</span><span class="note">B2B AI, “data meets intuition”</span></div>
+      <textarea class="sm" placeholder="What specifically pulls you here?" data-q="Reference — CCCRAFTS: what draws you"></textarea>
+    </div>
+
+    <div class="q" style="margin-top:26px">
+      <label><span class="num">5.1</span>Anything else that's been catching your eye? Drop links — brands, sites, packaging, film, architecture, a Pinterest board, anything.</label>
+      <p class="hint">It doesn't have to be in your industry. Often the best cues come from outside it.</p>
+      <textarea data-q="Other references / links catching your eye"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">5.2</span>And the opposite — any brands or looks that make you cringe, or that you want to steer firmly away from?</label>
+      <textarea class="sm" data-q="Anti-references / looks to avoid"></textarea>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">06</div><h2 class="sec-title">The visual & emotional world</h2></div>
+    <p class="sec-intro">Now the senses. Don't worry about “design correctness” — describe feelings, and we'll translate them into a system.</p>
+
+    <div class="q">
+      <label><span class="num">6.1</span>When you imagine the new Intercept, what's the <em>mood</em>? Describe it in textures, materials, environments, light.</label>
+      <p class="hint">e.g. “a quiet, dark control room at 2am,” “crisp financial newsprint,” “a precise instrument,” “calm after the noise.”</p>
+      <textarea class="lg" data-q="Overall mood — textures, materials, environments, light"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">6.2</span>Light or dark? Your product lives in a dark dashboard — should the brand lean into that, or bring contrast and warmth around it?</label>
+      <textarea class="sm" data-q="Light or dark direction"></textarea>
+    </div>
+
+    <div class="q">
+      <div class="q-label"><span class="num">6.3</span>Color instinct. Any colors that feel <em>right</em> for Intercept? Any that are off-limits — including ones too close to a competitor?</div>
+      <div class="wordgrid" style="margin-top:12px">
+        <div class="wordbox">
+          <div class="wb-h"><span class="dot on"></span>Feels right</div>
+          <textarea class="sm" placeholder="Names, hex codes, or just “deep ink + one confident signal color”…" data-q="Colors that feel right"></textarea>
+        </div>
+        <div class="wordbox">
+          <div class="wb-h"><span class="dot off"></span>Off-limits</div>
+          <textarea class="sm" placeholder="e.g. that particular competitor blue, neon, pastels…" data-q="Colors off-limits"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="q">
+      <label><span class="num">6.4</span>Typography feeling — which of these is closest to how Intercept should “read”?</label>
+      <div class="chips" data-group="Typography feeling">
+        <span class="chip"><input type="checkbox" id="ty1"><label for="ty1">Editorial serif · gravitas</label></span>
+        <span class="chip"><input type="checkbox" id="ty2"><label for="ty2">Clean geometric sans · precise</label></span>
+        <span class="chip"><input type="checkbox" id="ty3"><label for="ty3">Grotesque · confident, neutral</label></span>
+        <span class="chip"><input type="checkbox" id="ty4"><label for="ty4">Mono / technical accents</label></span>
+        <span class="chip"><input type="checkbox" id="ty5"><label for="ty5">Serif + sans contrast</label></span>
+        <span class="chip"><input type="checkbox" id="ty6"><label for="ty6">Not sure — guide us</label></span>
+      </div>
+    </div>
+
+    <div class="q">
+      <label><span class="num">6.5</span>How much personality vs. restraint? Vercel is disciplined and quiet; Mistral is warm and expressive. Where does Intercept belong between them?</label>
+      <textarea class="sm" data-q="Personality vs restraint (Vercel↔Mistral)"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">6.6</span>What should imagery be made of? What feels like Intercept — and what feels wrong?</label>
+      <div class="chips" data-group="Imagery world">
+        <span class="chip"><input type="checkbox" id="im1"><label for="im1">Abstract / data-driven visuals</label></span>
+        <span class="chip"><input type="checkbox" id="im2"><label for="im2">Real product UI</label></span>
+        <span class="chip"><input type="checkbox" id="im3"><label for="im3">Photography (people)</label></span>
+        <span class="chip"><input type="checkbox" id="im4"><label for="im4">Editorial / documentary photo</label></span>
+        <span class="chip"><input type="checkbox" id="im5"><label for="im5">Illustration</label></span>
+        <span class="chip"><input type="checkbox" id="im6"><label for="im6">3D / rendered</label></span>
+        <span class="chip"><input type="checkbox" id="im7"><label for="im7">Motion / animation</label></span>
+        <span class="chip"><input type="checkbox" id="im8"><label for="im8">Type & graphic system only</label></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">07</div><h2 class="sec-title">The name & the mark</h2></div>
+    <p class="sec-intro">A quick but important detour into the logo itself.</p>
+
+    <div class="q">
+      <label><span class="num">7.1</span>“Intercept” — what's the intended meaning? Catching the signal first? Intercepting the noise before it reaches you? Something else?</label>
+      <p class="hint">The story behind the name often becomes the story behind the mark.</p>
+      <textarea data-q="Meaning behind the name 'Intercept'"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">7.2</span>Any attachment to the current logo, symbol, or color? Anything that must stay — or that you're glad to see go?</label>
+      <textarea class="sm" data-q="Attachment to current logo / must-keep or drop"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">7.3</span>Instinct: a clean, confident wordmark — or a distinctive symbol with a concept behind it (like Aperture's dual-meaning mark)?</label>
+      <textarea class="sm" data-q="Wordmark vs conceptual symbol preference"></textarea>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">08</div><h2 class="sec-title">Where the brand has to live</h2></div>
+    <p class="sec-intro">This is how we scope the design system properly — we build it to stretch across everything you actually use, and to be maintainable by your team afterwards. Tick everything you'll need; add anything we've missed.</p>
+
+    <div class="q">
+      <label><span class="num">8.1</span>Social — which post types do you need on <b>Instagram</b> and <b>LinkedIn</b>? (so we design real templates, not guesses)</label>
+      <div class="chips" data-group="Social post types">
+        <span class="chip"><input type="checkbox" id="s1"><label for="s1">Product feature / update</label></span>
+        <span class="chip"><input type="checkbox" id="s2"><label for="s2">Insight / thought leadership</label></span>
+        <span class="chip"><input type="checkbox" id="s3"><label for="s3">Data / stat cards</label></span>
+        <span class="chip"><input type="checkbox" id="s4"><label for="s4">Quote cards</label></span>
+        <span class="chip"><input type="checkbox" id="s5"><label for="s5">Carousels (educational)</label></span>
+        <span class="chip"><input type="checkbox" id="s6"><label for="s6">Announcements / news</label></span>
+        <span class="chip"><input type="checkbox" id="s7"><label for="s7">Hiring / culture</label></span>
+        <span class="chip"><input type="checkbox" id="s8"><label for="s8">Event / webinar</label></span>
+        <span class="chip"><input type="checkbox" id="s9"><label for="s9">Case study / results</label></span>
+        <span class="chip"><input type="checkbox" id="s10"><label for="s10">LinkedIn banners / covers</label></span>
+        <span class="chip"><input type="checkbox" id="s11"><label for="s11">Stories / vertical</label></span>
+        <span class="chip"><input type="checkbox" id="s12"><label for="s12">Short-form video / motion</label></span>
+      </div>
+      <textarea class="sm" style="margin-top:12px" placeholder="Roughly how often do you post, and who will build these in-house afterwards? Any platform we missed (X, YouTube, newsletter)?" data-q="Social — cadence, in-house owner, other platforms"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">8.2</span>Documents & decks — which do you need as reusable, on-brand templates?</label>
+      <div class="chips" data-group="Document templates">
+        <span class="chip"><input type="checkbox" id="d1"><label for="d1">Company / pitch deck</label></span>
+        <span class="chip"><input type="checkbox" id="d2"><label for="d2">Sales deck</label></span>
+        <span class="chip"><input type="checkbox" id="d3"><label for="d3">Client proposals</label></span>
+        <span class="chip"><input type="checkbox" id="d4"><label for="d4">One-pagers</label></span>
+        <span class="chip"><input type="checkbox" id="d5"><label for="d5">Case studies</label></span>
+        <span class="chip"><input type="checkbox" id="d6"><label for="d6">Reports / whitepapers</label></span>
+        <span class="chip"><input type="checkbox" id="d7"><label for="d7">Product-exported PDFs / XLS</label></span>
+        <span class="chip"><input type="checkbox" id="d8"><label for="d8">Email signatures</label></span>
+        <span class="chip"><input type="checkbox" id="d9"><label for="d9">Newsletter / email templates</label></span>
+        <span class="chip"><input type="checkbox" id="d10"><label for="d10">Investor updates</label></span>
+      </div>
+      <textarea class="sm" style="margin-top:12px" placeholder="Which tool are these built in — Google Slides, PowerPoint, Keynote, Figma, Pitch? (We'll template natively so your team can edit them.)" data-q="Documents — which tool (Slides/PPT/Keynote/Figma…)"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">8.3</span>Does the brand need to extend into the <b>product</b> itself — the dashboard UI, mobile app, in-app charts, the PDF/XLS it generates?</label>
+      <p class="hint">This defines how far the system reaches. Even light guidance (color, type, chart styling) keeps product and brand consistent.</p>
+      <textarea class="sm" data-q="Product / UI extension scope"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">8.4</span>Everything else — tick what you'll want, and add anything on your mind.</label>
+      <div class="chips" data-group="Other assets">
+        <span class="chip"><input type="checkbox" id="o1"><label for="o1">Website design direction</label></span>
+        <span class="chip"><input type="checkbox" id="o2"><label for="o2">Business cards / stationery</label></span>
+        <span class="chip"><input type="checkbox" id="o3"><label for="o3">Email / notification design</label></span>
+        <span class="chip"><input type="checkbox" id="o4"><label for="o4">Icon / illustration set</label></span>
+        <span class="chip"><input type="checkbox" id="o5"><label for="o5">Data-viz / chart system</label></span>
+        <span class="chip"><input type="checkbox" id="o6"><label for="o6">Motion / brand animation</label></span>
+        <span class="chip"><input type="checkbox" id="o7"><label for="o7">Ad / paid-media templates</label></span>
+        <span class="chip"><input type="checkbox" id="o8"><label for="o8">Conference / booth / event</label></span>
+        <span class="chip"><input type="checkbox" id="o9"><label for="o9">Swag / merch</label></span>
+        <span class="chip"><input type="checkbox" id="o10"><label for="o10">Slack / Notion / internal</label></span>
+        <span class="chip"><input type="checkbox" id="o11"><label for="o11">Favicon / app icon</label></span>
+        <span class="chip"><input type="checkbox" id="o12"><label for="o12">Brand guidelines doc</label></span>
+      </div>
+      <textarea class="sm" style="margin-top:12px" placeholder="Anything else that comes to mind — even half-formed ideas." data-q="Other assets — free text / additions"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">8.5</span>If we could only perfect three of the above first, which three matter most right now?</label>
+      <p class="hint">This sets our priority order so the highest-impact things land first.</p>
+      <textarea class="sm" data-q="Top 3 priority deliverables"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">8.6</span>What does your team need to confidently produce <em>themselves</em> after we hand off?</label>
+      <p class="hint">This tells us how deep and “self-serve” to make the design system and templates.</p>
+      <textarea class="sm" data-q="What team needs to self-produce after handoff"></textarea>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">09</div><h2 class="sec-title">Practicalities & guardrails</h2></div>
+    <p class="sec-intro">The unglamorous but essential details, so the process runs smoothly.</p>
+
+    <div class="q">
+      <label><span class="num">9.1</span>Is there a deadline or moment we're designing toward? A launch, a raise, an event, a big pitch?</label>
+      <textarea class="sm" data-q="Timeline / key dates driving the project"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">9.2</span>Who's involved in decisions, and who gives final sign-off? How do you like to review work?</label>
+      <textarea class="sm" data-q="Decision-makers & approval process"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">9.3</span>Any hard constraints we should know now? Tech stack for the site, existing Figma, accessibility needs, languages/scripts, legal/trademark limits.</label>
+      <textarea class="sm" data-q="Technical / practical constraints"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">9.4</span>Anything sacred — something we must absolutely keep, include, or never touch?</label>
+      <textarea class="sm" data-q="Sacred / must-keep or never-touch"></textarea>
+    </div>
+
+    <div class="q">
+      <label><span class="num">9.5</span>What existing assets can you share? Current logo files, any brand guide, fonts you're licensed for, photography, the Figma files.</label>
+      <textarea class="sm" data-q="Existing assets available to share"></textarea>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="sec">
+    <div class="sec-head"><div class="sec-num">10</div><h2 class="sec-title">Open canvas</h2></div>
+    <p class="sec-intro">The most useful box on the page is often this one.</p>
+
+    <div class="q">
+      <label><span class="num">10.1</span>Anything we didn't ask that you wish we had? A worry, a hope, a story, a feeling, a link. Say it here.</label>
+      <textarea class="lg" data-q="Open canvas — anything else"></textarea>
+    </div>
+
+    <div class="callout" style="border-color:var(--accent);margin-top:8px">
+      <span class="k" style="color:var(--accent)">What happens next</span>
+      We read every answer closely, then come back with a short strategic brief and a proposal built around exactly what you've told us — scope, direction, timeline. Then the fun part begins.
+    </div>
+  </section>
+
+  <footer>
+    <div class="studio">Prepared by Holographik<span style="color:var(--faint)">.co</span></div>
+    <p style="margin:10px 0 0">Thank you for taking the time — the care you put into this directly shapes the quality of what we make together.</p>
+  </footer>
+</div>
+
+<!-- action bar -->
+<div class="actionbar">
+  <div class="inner">
+    <div class="status"><b><span id="pct">0</span>%</b> complete · <span id="saved">not saved yet</span></div>
+    <button class="btn" onclick="window.print()">Print / PDF</button>
+    <button class="btn" id="dlBtn">Download a copy ↓</button>
+    <button class="btn primary" id="sendBtn">Submit answers →</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var STORE='intercept_brand_q_v1';
+  var fields=Array.prototype.slice.call(document.querySelectorAll('[data-q], [type=checkbox]'));
+
+  // ---- autosave (safe) ----
+  function safeGet(){try{return JSON.parse(localStorage.getItem(STORE)||'{}')}catch(e){return{}}}
+  function safeSet(o){try{localStorage.setItem(STORE,JSON.stringify(o));return true}catch(e){return false}}
+  function fieldKey(el,i){return (el.getAttribute('data-q')||el.id||('f'+i));}
+
+  function restore(){
+    var data=safeGet();
+    document.querySelectorAll('[data-q]').forEach(function(el){
+      var k=el.getAttribute('data-q');
+      if(data[k]!==undefined){
+        el.value=data[k];
+        if(el.type==='range' && data[k+'__t']){el.classList.remove('untouched');}
+      }
+    });
+    document.querySelectorAll('input[type=checkbox]').forEach(function(cb){
+      if(data['chk_'+cb.id]) cb.checked=true;
+    });
+  }
+  function persist(){
+    var data={};
+    document.querySelectorAll('[data-q]').forEach(function(el){
+      data[el.getAttribute('data-q')]=el.value;
+      if(el.type==='range' && !el.classList.contains('untouched')) data[el.getAttribute('data-q')+'__t']=1;
+    });
+    document.querySelectorAll('input[type=checkbox]').forEach(function(cb){
+      if(cb.checked) data['chk_'+cb.id]=1;
+    });
+    var ok=safeSet(data);
+    var s=document.getElementById('saved');
+    s.textContent = ok ? 'saved in this browser' : 'autosave off (private mode)';
+  }
+
+  // ---- progress ----
+  function updateProgress(){
+    var total=0, done=0;
+    document.querySelectorAll('textarea[data-q], input.line[data-q]').forEach(function(el){
+      total++; if(el.value.trim().length>2) done++;
+    });
+    document.querySelectorAll('input[type=range][data-q]').forEach(function(el){
+      total++; if(!el.classList.contains('untouched')) done++;
+    });
+    // each checkbox group counts once
+    var groups={};
+    document.querySelectorAll('[data-group]').forEach(function(g){
+      total++; if(g.querySelector('input:checked')) done++;
+    });
+    var pct= total? Math.round(done/total*100):0;
+    document.getElementById('pbar').style.width=pct+'%';
+    document.getElementById('pct').textContent=pct;
+  }
+
+  // ---- events ----
+  fields.forEach(function(el){
+    var evt = (el.type==='checkbox'||el.type==='range') ? 'input':'input';
+    el.addEventListener('input', function(){
+      if(el.type==='range') el.classList.remove('untouched');
+      persist(); updateProgress();
+    });
+    if(el.type==='checkbox') el.addEventListener('change', function(){persist();updateProgress();});
+  });
+
+  // ---- download answers as markdown ----
+  function buildDoc(){
+    var out=[];
+    out.push('INTERCEPT — BRAND DISCOVERY');
+    var comp=document.querySelector('[data-q="Company"]');
+    var by=document.querySelector('[data-q="Completed by"]');
+    var dt=document.querySelector('[data-q="Date"]');
+    out.push('Company: '+(comp?comp.value:''));
+    out.push('Completed by: '+(by?by.value:''));
+    out.push('Date: '+(dt?dt.value:''));
+    out.push('\n========================================\n');
+
+    document.querySelectorAll('section.sec').forEach(function(sec){
+      var num=sec.querySelector('.sec-num').textContent.trim();
+      var title=sec.querySelector('.sec-title').textContent.trim();
+      out.push('\n'+num+'  '+title.toUpperCase());
+      out.push('----------------------------------------');
+      sec.querySelectorAll('.q').forEach(function(q){
+        var lbl=q.querySelector('label, .q-label');
+        var qt = lbl? lbl.textContent.replace(/\s+/g,' ').trim() : '';
+        // answers: textareas / line inputs
+        q.querySelectorAll('textarea[data-q], input.line[data-q]').forEach(function(el){
+          var tag=el.getAttribute('data-q');
+          var v=el.value.trim();
+          out.push('\nQ: '+ (qt||tag));
+          if(el.closest('.wordbox')||el.closest('.ref')){ out.push('   ['+tag+']'); }
+          out.push('A: '+ (v||'—'));
+        });
+        // sliders
+        q.querySelectorAll('input[type=range][data-q]').forEach(function(el){
+          var tag=el.getAttribute('data-q').replace('Spectrum: ','');
+          var v = el.classList.contains('untouched') ? '(not set)' : el.value+'/100';
+          out.push('   • '+tag+': '+v);
+        });
+        // checkbox groups
+        q.querySelectorAll('[data-group]').forEach(function(g){
+          var picks=[];
+          g.querySelectorAll('input:checked').forEach(function(cb){
+            picks.push(cb.nextElementSibling.textContent.trim());
+          });
+          out.push('   ▸ '+g.getAttribute('data-group')+': '+(picks.length?picks.join(', '):'—'));
+        });
+      });
+    });
+    out.push('\n\n— Generated from the Intercept brand questionnaire —');
+    return out.join('\n');
+  }
+
+  document.getElementById('dlBtn').addEventListener('click', function(){
+    var text=buildDoc();
+    var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    var comp=document.querySelector('[data-q="Company"]');
+    a.download='Intercept-brand-brief-answers.txt';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+  });
+
+  // ---- submit to Google Sheets (Apps Script web app) ----
+  var ENDPOINT='https://script.google.com/macros/s/AKfycbyJytIt8LwJvHxW-K8iMVvR1OeoN7gbwGMbgxbcP0_1g_QTPdUbxVqlNLefml5sLJqGlA/exec';
+
+  function collectData(){
+    var rows=[];
+    document.querySelectorAll('[data-q]').forEach(function(el){
+      var k=el.getAttribute('data-q');
+      if(el.type==='range'){
+        rows.push({q:k,a: el.classList.contains('untouched') ? '(not set)' : el.value+'/100'});
+      } else {
+        rows.push({q:k,a:(el.value||'').trim()});
+      }
+    });
+    document.querySelectorAll('[data-group]').forEach(function(g){
+      var picks=[];
+      g.querySelectorAll('input:checked').forEach(function(cb){picks.push(cb.nextElementSibling.textContent.trim());});
+      rows.push({q:g.getAttribute('data-group'),a:picks.join(', ')});
+    });
+    return rows;
+  }
+
+  document.getElementById('sendBtn').addEventListener('click', function(){
+    var btn=this, status=document.getElementById('saved');
+    if(ENDPOINT.indexOf('http')!==0){
+      status.textContent='submission not configured — please use “Download a copy” and email it to us';
+      return;
+    }
+    btn.disabled=true; btn.textContent='Sending…';
+    fetch(ENDPOINT,{
+      method:'POST', mode:'no-cors',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({submitted:new Date().toISOString(), answers:collectData()})
+    }).then(function(){
+      btn.textContent='Sent ✓ Thank you!';
+      status.textContent='answers submitted';
+    }).catch(function(){
+      btn.disabled=false; btn.textContent='Submit answers →';
+      status.textContent='sending failed — please use “Download a copy” and email it to us';
+    });
+  });
+
+  restore(); updateProgress();
+})();
+</script>
+</body>
+</html>
